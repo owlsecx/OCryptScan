@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=OCryptScan
+GenericName=Weak-Cryptography Source Auditor
+Comment=Static scanner for weak hashes, ciphers, key sizes, RNG, hardcoded secrets, KDFs, TLS code and JWT misuse (A+..F crypto grade)
+Exec=OCryptScan
+Icon=/usr/share/icons/Owl.png
+Terminal=true
+Categories=OCipher;
+Keywords=crypto;sast;cryptography;md5;sha1;des;ecb;tls;jwt;secrets;audit;owl;
+StartupNotify=false

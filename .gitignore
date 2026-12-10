@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# OCryptScan output
+*.sarif
+ocryptscan_report.*
+.ocryptscan_baseline.json
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store

@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ocryptscan"
+version = "1.0.1"
+description = "Static weak-cryptography auditor (SAST) for source & config — weak hashes/ciphers/key-sizes, RNG, secrets, KDFs, TLS, JWT; crypto grade and SARIF"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "GPL-3.0" }
+authors = [{ name = "khaled.s.haddad" }]
+keywords = ["sast", "cryptography", "md5", "sha1", "des", "tls", "jwt", "secrets", "audit", "owlsec"]
+classifiers = [
+    "Environment :: Console",
+    "Intended Audience :: Information Technology",
+    "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: Security :: Cryptography",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://owlsec.org"
+
+[project.scripts]
+ocryptscan = "ocryptscan.__main__:main"
+
+[tool.setuptools]
+packages = ["ocryptscan"]
