@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ocryptscan"
-version = "1.0.1"
+version = "1.0"
 description = "Static weak-cryptography auditor (SAST) for source & config — weak hashes/ciphers/key-sizes, RNG, secrets, KDFs, TLS, JWT; crypto grade and SARIF"
 readme = "README.md"
 requires-python = ">=3.8"

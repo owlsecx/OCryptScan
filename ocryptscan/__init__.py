@@ -5,7 +5,7 @@
 # password hashing/KDF, insecure TLS code, risky crypto APIs and JWT signing.
 # Grades crypto posture, with allowlist/baseline and SARIF. Standard library only.
 
-__version__ = "1.0.1"
+__version__ = "1.0"
 __author__  = "khaled.s.haddad"
 __website__ = "owlsec.org"
 __license__ = "GPL-3.0"
