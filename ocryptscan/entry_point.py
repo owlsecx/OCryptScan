@@ -3,8 +3,8 @@ from __future__ import annotations
 import sys
 import traceback
 
-from .ansi_colour_system import C, color
-from .cli_mode import cli_main
+from .cli import cli_main
+from .colours import C, color
 from .menu import main_menu
 
 def main() -> None:
@@ -27,7 +27,6 @@ def main() -> None:
             print(color("\n\n  [!] Interrupted. Goodbye!\n", C.YELLOW))
             sys.exit(0)
         except EOFError:
-            # Ctrl-D / closed input at the menu: leave cleanly, no traceback
             print(color("\n\n  [✔] Goodbye! — owlsec.org\n", C.GREEN))
             sys.exit(0)
         except Exception as e:

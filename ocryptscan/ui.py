@@ -1,14 +1,11 @@
 from __future__ import annotations
 
-import sys
 import textwrap
-import time
 from datetime import datetime, timezone
 from typing import Dict, List, Optional
 
-from . import ansi_colour_system as ui
-from . import __author__, __version__, __website__
-from .ansi_colour_system import C, _strip_ansi, color, terminal_width
+from .colours import C, _strip_ansi, color, terminal_width
+from .identity import __author__, __version__, __website__
 
 def banner() -> None:
     w = terminal_width()
@@ -30,7 +27,6 @@ def banner() -> None:
     print(color("─" * min(w, 70), C.CYAN))
     print()
 
-
 def print_header(title: str) -> None:
     w = min(terminal_width(), 70)
     print()
@@ -38,31 +34,19 @@ def print_header(title: str) -> None:
     print(color(f"  ◈  {title}", C.BOLD + C.CYAN))
     print(color("─" * w, C.CYAN))
 
-
 def section(title: str) -> None:
     print()
     print(color(f"  ┌─ {title}", C.YELLOW + C.BOLD))
 
-
 def ok(msg: str)   -> None: print(f"  {color('[✔]', C.GREEN)} {color(msg, C.WHITE)}")
-
-
 def err(msg: str)  -> None: print(f"  {color('[✘]', C.RED + C.BOLD)} {color(msg, C.WHITE)}")
-
-
 def warn(msg: str) -> None: print(f"  {color('[!]', C.ORANGE)} {color(msg, C.ORANGE)}")
-
-
 def info(msg: str) -> None: print(f"  {color('[*]', C.YELLOW)} {color(msg, C.DIM)}")
-
-
 def hint(msg: str) -> None: print(f"  {color('[→]', C.BLUE)} {color(msg, C.DIM)}")
-
 
 def stamp(utc: bool = False) -> str:
     dt = datetime.now(timezone.utc) if utc else datetime.now()
     return dt.strftime("%Y-%m-%d %H:%M:%S")
-
 
 def progress_bar(current: int, total: int, width: int = 30, label: str = "") -> str:
     pct    = current / max(total, 1)
@@ -70,12 +54,10 @@ def progress_bar(current: int, total: int, width: int = 30, label: str = "") -> 
     bar = "█" * filled + "░" * (width - filled)
     return f"  {color(bar, C.CYAN)} {int(pct*100):3d}%  {color(label, C.DIM)}"
 
-
 def _pad(s: str, width: int) -> str:
     """Left-justify a possibly-coloured string to a visible width."""
     vis = len(_strip_ansi(s))
     return s + " " * max(0, width - vis)
-
 
 def table(headers: List[str], rows: List[List[str]], max_col: int = 48) -> None:
     """Render an ANSI-aware table with per-column widths."""
@@ -92,12 +74,10 @@ def table(headers: List[str], rows: List[List[str]], max_col: int = 48) -> None:
     for r in cells:
         print("  " + "  ".join(_pad(c, widths[i]) for i, c in enumerate(r) if i < len(widths)))
 
-
 def wrap_print(text: str, indent: int = 6, clr: str = C.DIM) -> None:
     width = max(40, min(terminal_width(), 100) - indent - 2)
     for ln in textwrap.wrap(text, width=width) or [""]:
         print(" " * indent + color(ln, clr))
-
 
 def ask(prompt: str, default: str = "") -> str:
     suffix = f" [{default}]" if default else ""
@@ -106,7 +86,6 @@ def ask(prompt: str, default: str = "") -> str:
     except EOFError:
         v = ""
     return v or default
-
 
 def confirm(prompt: str, default: bool = False) -> bool:
     d = "Y/n" if default else "y/N"
@@ -118,7 +97,6 @@ def confirm(prompt: str, default: bool = False) -> bool:
         return default
     return v in ("y", "yes")
 
-
 def menu_choice(options: Dict[str, str], prompt: str = "Choose") -> Optional[str]:
     """Display a numbered menu and return the key chosen."""
     for k, v in options.items():
@@ -128,33 +106,3 @@ def menu_choice(options: Dict[str, str], prompt: str = "Choose") -> Optional[str
     if ch not in options:
         err("Invalid choice."); return None
     return ch
-
-
-class Spinner:
-    """Minimal braille spinner used while long scans run (TTY only)."""
-    FRAMES = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"
-
-    def __init__(self, label: str = "working") -> None:
-        self.label = label
-        self.i = 0
-        self.t0 = time.time()
-        self.last = 0.0
-
-    def tick(self, extra: str = "") -> None:
-        if ui._NO_COLOR:
-            return
-        now = time.time()
-        if now - self.last < 0.08:
-            return
-        self.last = now
-        fr = self.FRAMES[self.i % len(self.FRAMES)]
-        self.i += 1
-        elapsed = now - self.t0
-        msg = self.label + " " + format(elapsed, "4.1f") + "s " + extra
-        sys.stdout.write("\r  " + color(fr, C.CYAN) + " " + color(msg[:60].ljust(60), C.DIM))
-        sys.stdout.flush()
-
-    def done(self) -> None:
-        if not ui._NO_COLOR:
-            sys.stdout.write("\r" + " " * 72 + "\r")
-            sys.stdout.flush()

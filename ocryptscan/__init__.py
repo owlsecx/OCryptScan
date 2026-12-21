@@ -1,15 +1,15 @@
 # OCryptScan — Weak-Cryptography Source Auditor
-# Crypto-focused static analyser (SAST) for source and config across many
-# languages: broken/weak hashes with context heuristics, weak ciphers and
-# modes, weak key sizes, insecure randomness, hardcoded keys/secrets, weak
-# password hashing/KDF, insecure TLS code, risky crypto APIs and JWT signing.
-# Grades crypto posture, with allowlist/baseline and SARIF. Standard library only.
+# Static, read-only auditor for weak cryptography in source and config: broken
+# hashes and ciphers, small key sizes, insecure RNG, hard-coded secrets, weak
+# KDFs/password hashing, risky TLS code and configuration, dangerous crypto APIs
+# and JWT pitfalls across many languages. Context heuristics, an allowlist and
+# baseline, a letter grade, and TXT/MD/JSON/CSV/SARIF export.
 
 __version__ = "1.0"
 __author__  = "khaled.s.haddad"
 __website__ = "owlsec.org"
 __license__ = "GPL-3.0"
 
-# Importing this module runs its rule-registration calls, populating the
-# rule registry before any scan uses it.
-from . import rules as _rules  # noqa: E402,F401
+# Importing the checks catalogue runs its R(...) registration calls, which
+# populate the shared RULES table before any scan is performed.
+from . import checks as _checks  # noqa: E402,F401

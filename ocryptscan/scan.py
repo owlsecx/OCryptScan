@@ -7,19 +7,19 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from . import __version__
-from .allowlist_baseline import Allowlist, finding_fingerprint
-from .configuration import CONFIG
-from .context_heuristics import _apply_context, in_data_line, is_comment_line, is_test_path, suppressed_ids
-from .crypto_posture_grading import compute_grade
-from .file_discovery import _exclude_patterns, discover_files, read_text_safely
-from .finding_model import CATEGORIES, SEVERITIES, _SEV_RANK, sev_at_least, sev_shift
-from .language_map import parse_lang_filter
-from .rule_registry import RULES
-from .ui_primitives import Spinner, stamp
+from .allowlist import Allowlist, finding_fingerprint
+from .config import CONFIG
+from .context import _apply_context, in_data_line, is_comment_line, is_test_path, suppressed_ids
+from .discover import _exclude_patterns, discover_files, read_text_safely
+from .grade import compute_grade
+from .identity import __version__
+from .languages import parse_lang_filter
+from .rules_engine import RULES
+from .severity import CATEGORIES, SEVERITIES, _SEV_RANK, sev_at_least, sev_shift
+from .spinner import Spinner
+from .ui import stamp
 
 _RULES_BY_LANG: Dict[str, List[Dict[str, Any]]] = {}
-
 
 def rules_for(lang: str, categories: Optional[set] = None) -> List[Dict[str, Any]]:
     key = lang + "|" + ",".join(sorted(categories)) if categories else lang
@@ -28,11 +28,9 @@ def rules_for(lang: str, categories: Optional[set] = None) -> List[Dict[str, Any
                                (not categories or r["category"] in categories)]
     return _RULES_BY_LANG[key]
 
-
 def _snippet(line: str, limit: int = 160) -> str:
     s = line.strip().replace("\t", " ")
     return s if len(s) <= limit else s[:limit - 1] + "…"
-
 
 def _mask_secrets(snip: str, rule: Dict[str, Any]) -> str:
     """Partially redact literal secrets in snippets so reports don't leak them."""
@@ -46,7 +44,6 @@ def _mask_secrets(snip: str, rule: Dict[str, Any]) -> str:
         keep = max(2, len(body) // 6)
         return q + body[:keep] + "*" * min(12, len(body) - keep) + q
     return re.sub(r"(['\"`])([^'\"`]{4,})\1", _m, snip)
-
 
 def scan_text(text: str, lang: str, rel: str, opts: Optional[Dict[str, Any]] = None) -> Tuple[List[Dict[str, Any]], int]:
     """Scan one file's content. Returns (findings, suppressed_count). Pure function, no I/O."""
@@ -157,7 +154,6 @@ def scan_text(text: str, lang: str, rel: str, opts: Optional[Dict[str, Any]] = N
             findings.append(f)
     return findings, suppressed
 
-
 def scan_path(target: str, opts: Optional[Dict[str, Any]] = None,
               live: bool = False) -> Dict[str, Any]:
     """Scan a directory or file. Read-only; never executes anything."""
@@ -228,7 +224,6 @@ def scan_path(target: str, opts: Optional[Dict[str, Any]] = None,
     report["duration"] = round(time.time() - t0, 3)
     finalize_report(report, opts.get("min_severity"))
     return report
-
 
 def finalize_report(report: Dict[str, Any], min_sev: Optional[str] = None) -> None:
     """Sort, compute counters and grade (grade uses ALL findings, display uses min_sev)."""

@@ -6,11 +6,11 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict
 
-from .allowlist_baseline import _safe_name
-from .ansi_colour_system import C, color
-from .configuration import CONFIG, _APP_DIR
-from .rendering import EXPORTERS
-from .ui_primitives import err, info, ok, warn
+from .allowlist import _safe_name
+from .colours import C, color
+from .config import CONFIG, _APP_DIR
+from .exporters import EXPORTERS
+from .ui import err, info, ok, warn
 
 def offer_save(result: str, default_name: str, ask_first: bool = True) -> None:
     """Ask user where to save the result with full path control."""
@@ -62,7 +62,6 @@ def offer_save(result: str, default_name: str, ask_first: bool = True) -> None:
             return
     _write_file(target, result)
 
-
 def _write_file(target: Path, result: str) -> bool:
     try:
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -75,7 +74,6 @@ def _write_file(target: Path, result: str) -> bool:
     except OSError as e:
         err(f"OS error saving file: {e}")
     return False
-
 
 def offer_export(report: Dict[str, Any]) -> None:
     """Format picker → save chooser."""
@@ -94,7 +92,6 @@ def offer_export(report: Dict[str, Any]) -> None:
     ts = datetime.now().strftime("%Y%m%d-%H%M%S")
     base = "ocryptscan-" + _safe_name(report.get("target", "scan")) + "-" + ts
     offer_save(fn(report), base + ext, ask_first=False)
-
 
 def offer_clipboard(result: str) -> None:
     if not CONFIG.get("clipboard", True):

@@ -5,23 +5,23 @@ import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from . import __author__, __version__, __website__
-from .allowlist_baseline import Allowlist, load_baseline, save_baseline
-from .ansi_colour_system import C, _strip_ansi, color
-from .configuration import CONFIG, _ALLOWLIST, _APP_DIR, _BASELINE_DIR, _CONFIG_FILE, _DEFAULT_CONFIG, save_config
-from .crypto_posture_grading import grade_color
-from .demo_self_test_corpus import DEMO_FILES, run_demo
-from .finding_model import CATEGORIES, SEVERITIES, sev_label
-from .language_map import LANGUAGES, parse_lang_filter
-from .rendering import render_category_table, render_findings, render_grade, render_hotspots, render_report, render_summary, report_to_md, top_actions
-from .rule_catalogue import explain_rule, render_rules, rules_catalogue
-from .rule_registry import RULES
-from .save_clipboard import offer_clipboard, offer_export
-from .scan_engine import finalize_report, scan_path, scan_text
-from .ui_primitives import ask, confirm, err, hint, info, menu_choice, ok, print_header, section, stamp, table, warn
+from .allowlist import Allowlist, load_baseline, save_baseline
+from .colours import C, _strip_ansi, color
+from .config import CONFIG, _ALLOWLIST, _APP_DIR, _BASELINE_DIR, _CONFIG_FILE, _DEFAULT_CONFIG, save_config
+from .demo import DEMO_FILES, run_demo
+from .exporters import report_to_md
+from .grade import grade_color
+from .identity import __author__, __version__, __website__
+from .languages import LANGUAGES, parse_lang_filter
+from .render import render_category_table, render_findings, render_grade, render_hotspots, render_report, render_summary, top_actions
+from .rules_engine import RULES
+from .rules_view import explain_rule, render_rules, rules_catalogue
+from .save_export import offer_clipboard, offer_export
+from .scan import finalize_report, scan_path, scan_text
+from .severity import CATEGORIES, SEVERITIES, sev_label
+from .ui import ask, confirm, err, hint, info, menu_choice, ok, print_header, section, stamp, table, warn
 
 _LAST: Dict[str, Any] = {"report": None}
-
 
 def _ask_path(prompt: str = "Project directory or file to scan") -> Optional[str]:
     raw = ask(prompt, str(Path.cwd()))
@@ -33,13 +33,11 @@ def _ask_path(prompt: str = "Project directory or file to scan") -> Optional[str
         err("Path not found: " + str(p)); return None
     return str(p)
 
-
 def _default_opts() -> Dict[str, Any]:
     opts: Dict[str, Any] = {"allowlist": Allowlist.load(str(_ALLOWLIST))}
     if len(opts["allowlist"]):
         info("Allowlist active: " + str(len(opts["allowlist"])) + " entr" + ("y" if len(opts["allowlist"]) == 1 else "ies"))
     return opts
-
 
 def _run_scan(path: str, opts: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     o = _default_opts()
@@ -54,7 +52,6 @@ def _run_scan(path: str, opts: Optional[Dict[str, Any]] = None) -> Dict[str, Any
            + str(len(rep["findings"])) + " finding(s), grade " + _strip_ansi(rep["grade"]["grade"]))
     return rep
 
-
 def module_scan() -> None:
     print_header("Full Project Scan")
     path = _ask_path()
@@ -65,7 +62,6 @@ def module_scan() -> None:
         return
     render_report(rep)
     offer_export(rep)
-
 
 def module_grade() -> None:
     print_header("Quick Crypto-Posture Grade")
@@ -83,7 +79,6 @@ def module_grade() -> None:
         for i, x in enumerate(top, 1):
             print(f"  │ {color(str(i) + '.', C.BOLD)} {sev_label(x['severity'])} {x['title']}  "
                   + color(x["file"] + ":" + str(x["line"]), C.DIM))
-
 
 def module_language() -> None:
     print_header("Language-Filtered Scan")
@@ -110,7 +105,6 @@ def module_language() -> None:
         render_report(rep)
         offer_export(rep)
 
-
 def module_category() -> None:
     print_header("Category Focus Scan")
     keys = list(CATEGORIES)
@@ -134,7 +128,6 @@ def module_category() -> None:
         render_summary(rep)
         render_findings(rep, categories=cats)
         offer_export(rep)
-
 
 def module_snippet() -> None:
     print_header("Scan a Pasted Snippet")
@@ -166,7 +159,6 @@ def module_snippet() -> None:
     render_findings(rep)
     offer_export(rep)
 
-
 def module_rules() -> None:
     print_header("Rule Catalogue")
     keys = ["all"] + list(CATEGORIES)
@@ -186,7 +178,6 @@ def module_rules() -> None:
     if rid:
         explain_rule(rid)
 
-
 def module_explain() -> None:
     print_header("Explain a Rule / Finding")
     rep = _LAST.get("report")
@@ -195,7 +186,6 @@ def module_explain() -> None:
     rid = ask("Rule id (e.g. CIPH-JAVA-002)")
     if rid:
         explain_rule(rid)
-
 
 def module_demo() -> None:
     print_header("Demo / Self-Test")
@@ -209,7 +199,6 @@ def module_demo() -> None:
     else:
         warn("Self-test finished with missing detections")
     offer_export(rep)
-
 
 def module_baseline() -> None:
     print_header("Baseline Snapshot & Regression Diff")
@@ -259,7 +248,6 @@ def module_baseline() -> None:
     p = save_baseline(rep, ask("Baseline file (blank = default dir)", "") or None)
     if p:
         ok("Baseline saved → " + str(p) + "  (" + str(len(rep.get("all_fingerprints", rep["findings"]))) + " fingerprints)")
-
 
 def module_allowlist() -> None:
     while True:
@@ -312,7 +300,6 @@ def module_allowlist() -> None:
         except OSError as e:
             err("Cannot write allowlist: " + str(e))
 
-
 def module_export_last() -> None:
     print_header("Export / Re-render Last Report")
     rep = _LAST.get("report")
@@ -328,7 +315,6 @@ def module_export_last() -> None:
         offer_clipboard(report_to_md(rep))
     elif ch == "4":
         render_hotspots(rep, 20)
-
 
 def module_settings() -> None:
     while True:
@@ -380,11 +366,10 @@ def module_settings() -> None:
         if save_config(CONFIG):
             ok(f"{k} = {CONFIG[k]}")
 
-
 def module_about() -> None:
     print_header("About OCryptScan")
     print()
-    info(f"Version : {__version__}")
+    info(f"Version : {__version__} — Professional Edition")
     info(f"Author  : {__author__}")
     info(f"Website : {__website__}")
     info(f"Config  : {_CONFIG_FILE}")

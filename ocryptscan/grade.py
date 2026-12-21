@@ -2,13 +2,12 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Tuple
 
-from .ansi_colour_system import C, color
-from .finding_model import CATEGORIES, _SEV_PENALTY
+from .colours import C, color
+from .severity import CATEGORIES, _SEV_PENALTY
 
 _GRADE_STEPS: List[Tuple[float, str]] = [
     (97, "A+"), (90, "A"), (80, "B"), (70, "C"), (60, "D"), (45, "E"), (0, "F"),
 ]
-
 
 def _letter(score: float) -> str:
     for th, g in _GRADE_STEPS:
@@ -16,12 +15,10 @@ def _letter(score: float) -> str:
             return g
     return "F"
 
-
 def grade_color(g: str) -> str:
     clr = {"A+": C.GREEN + C.BOLD, "A": C.GREEN, "B": C.CYAN, "C": C.YELLOW,
            "D": C.ORANGE, "E": C.RED, "F": C.RED + C.BOLD}.get(g, C.WHITE)
     return color(g, clr)
-
 
 def compute_grade(findings: List[Dict[str, Any]], files: int, lines: int) -> Dict[str, Any]:
     """Category subscores with diminishing penalties; caps for critical issues."""

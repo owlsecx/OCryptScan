@@ -3,12 +3,11 @@ from __future__ import annotations
 import sys
 import time
 
-from . import ansi_colour_system as ui
-from . import __website__
-from .ansi_colour_system import C, clear, color, pause, terminal_width
-from .interactive_modules import module_about, module_allowlist, module_baseline, module_category, module_demo, module_explain, module_export_last, module_grade, module_language, module_rules, module_scan, module_settings, module_snippet
-from .rule_registry import RULES
-from .ui_primitives import banner, err, warn
+from .colours import C, clear, color, no_color, pause, terminal_width
+from .identity import __website__
+from .interactive import module_about, module_allowlist, module_baseline, module_category, module_demo, module_explain, module_export_last, module_grade, module_language, module_rules, module_scan, module_settings, module_snippet
+from .rules_engine import RULES
+from .ui import banner, err, warn
 
 _MENU_ITEMS = [
     ("1",  C.GREEN,   "Full Project Scan",   "all rules, grade, findings, fixes"),
@@ -27,7 +26,6 @@ _MENU_ITEMS = [
     ("X",  C.RED,     "Exit",                ""),
 ]
 
-
 _DISPATCH = {
     "1":  module_scan,
     "2":  module_grade,
@@ -44,16 +42,19 @@ _DISPATCH = {
     "A":  module_about,
 }
 
-
 def main_menu() -> None:
     while True:
         clear(); banner()
         for key, clr, label, desc in _MENU_ITEMS:
             desc_s = color(f"─ {desc}", C.DIM) if desc else ""
-            print(f"  {color('['+key+']', clr):<{14 if ui._NO_COLOR else 23}}{color(f'{label:<20}', C.WHITE)} {desc_s}")
+            print(f"  {color('['+key+']', clr):<{14 if no_color() else 23}}{color(f'{label:<20}', C.WHITE)} {desc_s}")
         print()
         print(color("─" * min(terminal_width(), 70), C.CYAN))
-        choice = input(color("[»] Select option: ", C.YELLOW)).strip().upper()
+        try:
+            choice = input(color("[»] Select option: ", C.YELLOW)).strip().upper()
+        except EOFError:
+            print(color(f"\n  [✔] Goodbye! — {__website__}\n", C.GREEN))
+            sys.exit(0)
         if choice == "X":
             print(color(f"\n  [✔] Goodbye! — {__website__}\n", C.GREEN))
             sys.exit(0)

@@ -4,26 +4,18 @@ import json
 from pathlib import Path
 from typing import Any, Dict
 
-from .ui_primitives import err
+from .ui import err
 
 _APP_DIR       = Path.home() / "OCryptScan"
-
-
 _CONFIG_FILE   = _APP_DIR / "config.json"
-
-
 _BASELINE_DIR  = _APP_DIR / "baselines"
-
-
 _ALLOWLIST     = _APP_DIR / "allowlist.txt"
-
 
 _DEFAULT_EXCLUDES = (
     ".git,.hg,.svn,node_modules,vendor,__pycache__,.venv,venv,env,.tox,"
     "dist,build,target,.idea,.vscode,.mypy_cache,.pytest_cache,bower_components,"
     "*.min.js,*.map,*.lock,package-lock.json,yarn.lock"
 )
-
 
 _DEFAULT_CONFIG: Dict[str, Any] = {
     "max_file_kb":      1024,
@@ -39,7 +31,6 @@ _DEFAULT_CONFIG: Dict[str, Any] = {
     "save_dir":         str(_APP_DIR),
     "clipboard":        True,
 }
-
 
 def load_config() -> Dict[str, Any]:
     cfg = dict(_DEFAULT_CONFIG)
@@ -57,7 +48,6 @@ def load_config() -> Dict[str, Any]:
         pass
     return cfg
 
-
 def save_config(cfg: Dict[str, Any]) -> bool:
     try:
         _APP_DIR.mkdir(parents=True, exist_ok=True)
@@ -67,6 +57,5 @@ def save_config(cfg: Dict[str, Any]) -> bool:
     except OSError as e:
         err(f"Could not save config: {e}")
         return False
-
 
 CONFIG: Dict[str, Any] = load_config()

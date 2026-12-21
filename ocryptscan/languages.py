@@ -16,7 +16,6 @@ LANGUAGES: Dict[str, str] = {
     "cfg":  "Config (YAML/JSON/XML/INI/.env/properties)",
 }
 
-
 _EXT_LANG: Dict[str, str] = {
     ".py": "py", ".pyw": "py", ".pyi": "py",
     ".java": "java", ".kt": "java", ".kts": "java", ".scala": "java", ".groovy": "java",
@@ -34,13 +33,11 @@ _EXT_LANG: Dict[str, str] = {
     ".pem": "cfg", ".key": "cfg", ".p8": "cfg", ".ppk": "cfg", ".asc": "cfg",
 }
 
-
 _NAME_LANG: Dict[str, str] = {
     "dockerfile": "cfg", ".env": "cfg", "gemfile": "rb", "rakefile": "rb",
     "docker-compose.yml": "cfg", "nginx.conf": "cfg", "openssl.cnf": "cfg",
     "web.config": "cfg", "app.config": "cfg", ".npmrc": "cfg", ".pypirc": "cfg",
 }
-
 
 _COMMENT_PREFIX: Dict[str, Tuple[str, ...]] = {
     "py":   ("#",),
@@ -54,7 +51,6 @@ _COMMENT_PREFIX: Dict[str, Tuple[str, ...]] = {
     "c":    ("//", "*", "/*"),
 }
 
-
 def detect_language(path: Path) -> Optional[str]:
     name = path.name.lower()
     if name in _NAME_LANG:
@@ -62,7 +58,6 @@ def detect_language(path: Path) -> Optional[str]:
     if name.startswith(".env"):
         return "cfg"
     return _EXT_LANG.get(path.suffix.lower())
-
 
 def parse_lang_filter(spec: str) -> Optional[set]:
     """'all' → None; 'py,js' → {'py','js'}. Accepts friendly aliases."""

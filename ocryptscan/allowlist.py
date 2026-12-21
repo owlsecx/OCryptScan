@@ -8,9 +8,9 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from . import __version__
-from .configuration import _BASELINE_DIR
-from .ui_primitives import err, stamp
+from .config import _BASELINE_DIR
+from .identity import __version__
+from .ui import err, stamp
 
 class Allowlist:
     """Entries (one per line):
@@ -73,11 +73,9 @@ class Allowlist:
             return True
         return any(rid == f["rule"] and self._gmatch(rel, g) for rid, g in self.rule_globs)
 
-
 def finding_fingerprint(rule_id: str, rel: str, snippet: str) -> str:
     norm = re.sub(r"\s+", " ", snippet.strip())
     return hashlib.sha256((rule_id + "|" + rel.replace("\\", "/") + "|" + norm).encode("utf-8", "replace")).hexdigest()[:16]
-
 
 def save_baseline(report: Dict[str, Any], path: Optional[str] = None) -> Optional[Path]:
     target = Path(path).expanduser() if path else _BASELINE_DIR / (
@@ -98,7 +96,6 @@ def save_baseline(report: Dict[str, Any], path: Optional[str] = None) -> Optiona
         err("Cannot write baseline: " + str(e))
         return None
 
-
 def load_baseline(path: str) -> Optional[Dict[str, Any]]:
     try:
         d = json.loads(Path(path).expanduser().read_text(encoding="utf-8"))
@@ -108,7 +105,6 @@ def load_baseline(path: str) -> Optional[Dict[str, Any]]:
     except (OSError, ValueError) as e:
         err("Cannot load baseline: " + str(e))
     return None
-
 
 def _safe_name(s: str) -> str:
     base = Path(str(s)).name or "scan"

@@ -5,18 +5,16 @@ import os
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-from .language_map import detect_language
+from .languages import detect_language
 
 def _exclude_patterns(spec: str) -> List[str]:
     return [p.strip() for p in (spec or "").split(",") if p.strip()]
-
 
 def _is_excluded(name: str, rel: str, pats: List[str]) -> bool:
     for p in pats:
         if fnmatch.fnmatch(name, p) or fnmatch.fnmatch(rel, p):
             return True
     return False
-
 
 def discover_files(root: Path, langs: Optional[set], excludes: List[str],
                    follow: bool = False, max_files: int = 50000) -> Tuple[List[Tuple[Path, str]], Dict[str, int]]:
@@ -68,7 +66,6 @@ def discover_files(root: Path, langs: Optional[set], excludes: List[str],
             out.append((p, lang))
     return out, skipped
 
-
 def _sniff_language(p: Path) -> Optional[str]:
     """Guess language from a shebang for extension-less single files."""
     try:
@@ -82,7 +79,6 @@ def _sniff_language(p: Path) -> Optional[str]:
             if key in first:
                 return lang
     return None
-
 
 def read_text_safely(p: Path, max_bytes: int) -> Tuple[Optional[str], str]:
     """Return (text, reason). text None means skipped (binary/huge/unreadable)."""

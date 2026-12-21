@@ -2,12 +2,13 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 
-from .ansi_colour_system import C, color
-from .configuration import _ALLOWLIST
-from .finding_model import CATEGORIES, sev_label
-from .language_map import LANGUAGES
-from .rule_registry import ALL_LANGS, CWE_NAMES, RULES, RULE_INDEX
-from .ui_primitives import err, hint, print_header, section, table, wrap_print
+from .colours import C, color
+from .config import _ALLOWLIST
+from .languages import LANGUAGES
+from .rules_engine import RULES, RULE_INDEX
+from .severity import CATEGORIES, sev_label
+from .taxonomy import ALL_LANGS, CWE_NAMES
+from .ui import err, hint, print_header, section, table, wrap_print
 
 def rules_catalogue(category: Optional[str] = None, lang: Optional[str] = None) -> List[Dict[str, Any]]:
     out = []
@@ -19,7 +20,6 @@ def rules_catalogue(category: Optional[str] = None, lang: Optional[str] = None) 
         out.append(r)
     return out
 
-
 def render_rules(category: Optional[str] = None, lang: Optional[str] = None) -> None:
     rs = rules_catalogue(category, lang)
     section("Rule Catalogue (" + str(len(rs)) + " rules)")
@@ -29,14 +29,12 @@ def render_rules(category: Optional[str] = None, lang: Optional[str] = None) -> 
         rows.append([r["id"], sev_label(r["severity"]), r["category"], ",".join(r["cwe"]), langs, r["title"]])
     table(["ID", "SEVERITY", "CAT", "CWE", "LANGS", "TITLE"], rows, max_col=52)
 
-
 def rules_as_text(category: Optional[str] = None, lang: Optional[str] = None) -> str:
     out = []
     for r in rules_catalogue(category, lang):
         out.append(r["id"].ljust(14) + r["severity"].ljust(9) + r["category"].ljust(10)
                    + ",".join(r["cwe"]).ljust(22) + r["title"])
     return "\n".join(out)
-
 
 def explain_rule(rid: str) -> bool:
     r = RULE_INDEX.get(rid.strip().upper())

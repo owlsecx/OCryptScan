@@ -23,33 +23,33 @@ class C:
     BG_GRN  = "\033[42m"
     BG_BLU  = "\033[44m"
 
-
 _NO_COLOR: bool = bool(os.environ.get("NO_COLOR")) or not sys.stdout.isatty()
-
 
 def color(text: str, *clrs: str) -> str:
     if _NO_COLOR:
         return str(text)
     return "".join(clrs) + str(text) + C.RESET
 
-
 def _strip_ansi(s: str) -> str:
     """Strip ANSI escape codes to get printable length."""
     return re.sub(r"\033\[[0-9;]*m", "", s)
 
-
 def clear() -> None:
     os.system("cls" if os.name == "nt" else "clear")
 
-
 def pause() -> None:
     input(color("\n[↩] Press Enter to return...", C.YELLOW))
-
 
 def terminal_width() -> int:
     return shutil.get_terminal_size((80, 24)).columns
 
 
-def set_no_color(flag: bool = True) -> None:
+def set_no_color(value: bool) -> None:
+    """Toggle ANSI colour output at runtime (used by --no-color)."""
     global _NO_COLOR
-    _NO_COLOR = flag
+    _NO_COLOR = bool(value)
+
+
+def no_color() -> bool:
+    """Current colour-disabled state (kept live across modules)."""
+    return _NO_COLOR

@@ -5,10 +5,11 @@ import tempfile
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from .ansi_colour_system import C, color
-from .rendering import EXPORTERS, render_report
-from .scan_engine import scan_path
-from .ui_primitives import info, ok, section, warn
+from .colours import C, color
+from .exporters import EXPORTERS
+from .render import render_report
+from .scan import scan_path
+from .ui import info, ok, section, warn
 
 DEMO_FILES: Dict[str, str] = {
     "app/auth.py": r'''import hashlib, random, ssl, requests, jwt
@@ -247,7 +248,7 @@ jwt_secret: "devsecret"
     "deploy/server.key": "-----BEGIN RSA PRIVATE KEY-----\nMIIBOgIBAAJBAKj34GkxFhD90vcNLYLInFEX6Ppy1tPf9Cnzj4p4WGeKLs1Pt8Qu\n-----END RSA PRIVATE KEY-----\n",
 }
 
-
+# rules the demo must trip at minimum — used for the self-test verdict
 DEMO_EXPECT: List[str] = [
     "HASH-PY-001", "RNG-PY-001", "CIPH-PY-003", "CIPH-PY-001", "PW-PY-001", "TLS-PY-001",
     "TLS-PY-003", "JWT-PY-001", "KEY-PY-001", "API-JAVA-001", "CIPH-JAVA-001", "CIPH-JAVA-005",
@@ -256,7 +257,6 @@ DEMO_EXPECT: List[str] = [
     "TLS-PHP-001", "TLS-CS-001", "CIPH-CS-002", "KEY-C-001", "TLS-C-001", "TLS-RB-001",
     "TLS-CFG-001", "SEC-ANY-001", "JWT-ANY-001",
 ]
-
 
 def run_demo(keep: bool = False, quiet: bool = False, fmt: Optional[str] = None) -> Tuple[Dict[str, Any], bool]:
     """Write the vulnerable corpus to a temp dir, scan it, verify detections, clean up."""

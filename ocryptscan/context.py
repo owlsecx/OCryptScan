@@ -4,15 +4,14 @@ import math
 import re
 from typing import Any, Dict, Optional, Tuple
 
-from .finding_model import sev_shift
-from .language_map import _COMMENT_PREFIX
+from .languages import _COMMENT_PREFIX
+from .severity import sev_shift
 
 _PLACEHOLDER_RE = re.compile(
     r"^(?:x{3,}|\*{3,}|\.{3,}|-+|_+|<[^>]*>|\$\{[^}]*\}|\{\{[^}]*\}\}|%\(?\w+\)?s?|%s|\$\w+|"
     r"your[_\- ]?\w*|example\w*|sample\w*|dummy\w*|placeholder\w*|replace[_\- ]?me|todo|tbd|fixme|"
     r"none|null|nil|undefined|true|false|test|testing|redacted|hidden|secret_here|insert[_\- ]\w*|"
     r"env\(.*|os\.environ.*|process\.env.*|getenv.*|\w+\.get\(.*)$", re.I)
-
 
 def _looks_placeholder(s: Optional[str]) -> bool:
     """True if a literal is obviously a template / placeholder / env reference."""
@@ -29,7 +28,6 @@ def _looks_placeholder(s: Optional[str]) -> bool:
         return True
     return False
 
-
 def shannon_entropy(s: str) -> float:
     if not s:
         return 0.0
@@ -39,39 +37,24 @@ def shannon_entropy(s: str) -> float:
     n = float(len(s))
     return -sum((c / n) * math.log2(c / n) for c in freq.values())
 
-
 _HASH_BENIGN = re.compile(
     r"checksum|etag|e_tag|cache[_ ]?key|cachekey|fingerprint|file_?hash|content_?hash|dedup|bucket|shard|"
     r"partition|integrity|md5sum|sha1sum|digest_?file|git|gravatar|non[-_ ]?crypto|not\s+for\s+security|"
     r"usedforsecurity|consistent[_ ]?hash|hash_?ring|cache|uuid3|uuid5|content-md5|s3|boto|legacy[_ ]?compat",
     re.I)
-
-
 _HASH_SECURITY = re.compile(
     r"passw|passwd|pwd|secret|token|sign(?:ature)?|auth|hmac|credential|session|verify|cert|key|nonce|"
     r"salt|otp|login|api_?key|crypt", re.I)
-
-
 _RNG_SECURITY = re.compile(
     r"token|passw|secret|salt|nonce|\biv\b|_iv\b|key|otp|session|csrf|xsrf|reset|auth|crypt|captcha|"
     r"\bpin\b|verification|activation|invite|api_?key|uuid|guid|cookie|sign", re.I)
-
-
 _TEST_PATH = re.compile(r"(?:^|[/\\])(?:tests?|spec|specs|__tests__|testdata|fixtures?|mocks?|examples?|samples?|demo)(?:[/\\]|$)|"
                         r"(?:_test|\.test|\.spec|_spec|Test|Tests)\.[A-Za-z]+$", re.I)
-
-
 _SUPPRESS = re.compile(r"\bnocrypt\b(?:\s*[:=]\s*(?P<ids>[A-Z0-9\-, ]+))?", re.I)
 
-
 _HASH_ID_TRUNC = re.compile(r"(?:hexdigest|digest)\s*\(\s*\)\s*\[\s*:\s*\d{1,2}\s*\]")
-
-
 _TLS_GATED = re.compile(r"\bif\s*\(?\s*!?\s*(?:not\s+)?[\w.\[\]'\"]*(?:verify|insecure)|args\.insecure|verify_tls|\binsecure\s*=\s*(?:True|true)\b|allow_insecure|--insecure", re.I)
-
-
 _DATA_LINE = re.compile(r"""^\s*(?:[rbuf]{0,2}["'`]|re\.compile\s*\(|\(\s*r?["'])""")
-
 
 def _pem_body_check(m: "re.Match[str]", line: str, window: str) -> Any:
     tail = line[m.end():] + "\n" + window.split(line, 1)[-1] if line in window else line[m.end():]
@@ -79,13 +62,11 @@ def _pem_body_check(m: "re.Match[str]", line: str, window: str) -> Any:
         return "critical"
     return ("low", "PEM header without key body — likely a detection pattern or docs")
 
-
 def in_data_line(line: str, lang: str = "") -> bool:
     """Line is a bare string literal / regex / table row (signature data, docs)."""
     if lang == "go" and re.match(r"^\s*(?:\w+\s+)?\"[\w./-]+\"\s*$", line):
         return False   # Go import spec, not data
     return bool(_DATA_LINE.match(line)) or "re.compile(" in line
-
 
 def is_comment_line(line: str, lang: str) -> bool:
     s = line.lstrip()
@@ -93,10 +74,8 @@ def is_comment_line(line: str, lang: str) -> bool:
         return False
     return s.startswith(_COMMENT_PREFIX.get(lang, ("#", "//")))
 
-
 def is_test_path(rel: str) -> bool:
     return bool(_TEST_PATH.search(rel))
-
 
 def suppressed_ids(line: str) -> Optional[set]:
     """Return None if not suppressed, empty set = all rules, else specific ids."""
@@ -107,7 +86,6 @@ def suppressed_ids(line: str) -> Optional[set]:
     if not ids:
         return set()
     return {x.strip().upper() for x in re.split(r"[,\s]+", ids) if x.strip()}
-
 
 def _apply_context(rule: Dict[str, Any], sev: str, line: str, window: str, rel: str) -> Tuple[Optional[str], str]:
     """Adjust severity using local context. Returns (severity|None, note)."""

@@ -1,23 +1,22 @@
 from __future__ import annotations
 
-from .ansi_colour_system import set_no_color
-
 import argparse
 import json
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from . import ansi_colour_system as ui
-from . import __version__
-from .allowlist_baseline import Allowlist, load_baseline, save_baseline
-from .configuration import CONFIG, _ALLOWLIST
-from .demo_self_test_corpus import run_demo
-from .finding_model import CATEGORIES, SEVERITIES, sev_at_least
-from .language_map import LANGUAGES, parse_lang_filter
-from .rendering import EXPORTERS, render_grade, render_report, render_summary, report_to_txt
-from .rule_catalogue import explain_rule, render_rules, rules_as_text, rules_catalogue
-from .scan_engine import scan_path
+from .allowlist import Allowlist, load_baseline, save_baseline
+from .colours import no_color, set_no_color
+from .config import CONFIG, _ALLOWLIST
+from .demo import run_demo
+from .exporters import EXPORTERS, report_to_txt
+from .identity import __version__
+from .languages import LANGUAGES, parse_lang_filter
+from .render import render_grade, render_report, render_summary
+from .rules_view import explain_rule, render_rules, rules_as_text, rules_catalogue
+from .scan import scan_path
+from .severity import CATEGORIES, SEVERITIES, sev_at_least
 
 _EPILOG = """examples:
   OCryptScan --path ./myproject                    full scan + grade
@@ -40,7 +39,6 @@ exit codes:
   0 ok   1 error   2 --fail-on / --min-grade threshold breached   3 demo self-test failed
 """
 
-
 def _emit(text: str, out: Optional[str]) -> int:
     if out:
         try:
@@ -55,14 +53,12 @@ def _emit(text: str, out: Optional[str]) -> int:
         print(text)
     return 0
 
-
 def _fmt_from_output(out: Optional[str]) -> Optional[str]:
     if not out:
         return None
     ext = Path(out).suffix.lower().lstrip(".")
     return {"txt": "txt", "md": "md", "markdown": "md", "json": "json", "csv": "csv",
             "sarif": "sarif"}.get(ext)
-
 
 def cli_main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(
@@ -97,7 +93,7 @@ def cli_main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--keep-demo", action="store_true", help="with --demo: keep the corpus on disk")
     parser.add_argument("-q", "--quiet", action="store_true", help="minimal console output")
     parser.add_argument("--no-color", action="store_true", help="disable ANSI colours")
-    parser.add_argument("--version", action="version", version=f"OCryptScan {__version__}")
+    parser.add_argument("--version", action="version", version=f"OCryptScan {__version__} — Professional Edition")
     args = parser.parse_args(argv)
 
     if args.no_color:
@@ -131,7 +127,7 @@ def cli_main(argv: Optional[List[str]] = None) -> int:
                      "fix": r["fix"]} for r in rules_catalogue(cat1, lang1)
                     if not cats or r["category"] in cats]
             return _emit(json.dumps(data, indent=2), args.output)
-        if ui._NO_COLOR or args.output:
+        if no_color() or args.output:
             return _emit(rules_as_text(cat1, lang1), args.output)
         render_rules(cat1, lang1)
         return 0
