@@ -8,7 +8,7 @@ version = "1.0"
 description = "Weak-cryptography source auditor — static, read-only detection of broken hashes and ciphers, small key sizes, insecure RNG, hard-coded secrets, weak KDFs/password hashing, risky TLS code and configuration, dangerous crypto APIs and JWT pitfalls across many languages, with context heuristics, an allowlist and baseline, a letter grade and TXT/MD/JSON/CSV/SARIF export"
 readme = "README.md"
 requires-python = ">=3.8"
-license = { text = "GPL-3.0" }
+license = { text = "GPL-3.0-only" }
 authors = [{ name = "khaled.s.haddad" }]
 keywords = ["cryptography", "sast", "weak-crypto", "hashes", "ciphers", "secrets", "jwt", "tls", "sarif", "owlsec"]
 classifiers = [
